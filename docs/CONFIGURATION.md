@@ -110,7 +110,6 @@ watch the per-limiter rejection ratio before changing these; see
 | `VITE_API_BASE_URL` | `/api/v1` | API base URL as seen by the browser |
 | `VITE_ENV` | `production` | Environment label |
 | `APP_NAME` | — | Custom application name |
-| `BETA_PASSWORD` | — | If set, registration requires this password |
 
 ## Admin
 
