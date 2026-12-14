@@ -90,6 +90,9 @@ services:
       # Admin
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
 
+      # Registration
+      REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-}
+
       # Logging
       LOG_LEVEL: ${LOG_LEVEL:-info}
 

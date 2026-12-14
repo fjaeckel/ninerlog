@@ -117,6 +117,12 @@ watch the per-limiter rejection ratio before changing these; see
 |----------|---------|-------------|
 | `ADMIN_EMAIL` | — | Email address for the admin account |
 
+## Registration
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `REGISTRATION_ENABLED` | `true` | Set to `false` to close self-service sign-up. The API refuses new registrations and the web app hides the sign-up form; existing accounts keep signing in. No effect in OIDC mode, where registration is already off. |
+
 ## Email / SMTP
 
 | Variable | Default | Description |
