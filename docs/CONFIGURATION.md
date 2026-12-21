@@ -9,6 +9,7 @@ All NinerLog configuration is done via environment variables in the `.env` file.
 | `POSTGRES_PASSWORD` | PostgreSQL password | `my-secure-db-password` |
 | `JWT_SECRET` | HMAC secret for access tokens (min 32 chars) | `openssl rand -hex 32` |
 | `REFRESH_SECRET` | HMAC secret for refresh tokens (min 32 chars) | `openssl rand -hex 32` |
+| `TOTP_ENCRYPTION_KEY` | Encrypts two-factor secrets at rest (32 bytes, base64) | `openssl rand -base64 32` |
 
 ### Generating Secrets
 
@@ -17,7 +18,13 @@ All NinerLog configuration is done via environment variables in the `.env` file.
 echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
 echo "REFRESH_SECRET=$(openssl rand -hex 32)" >> .env
 echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> .env
+echo "TOTP_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> .env
 ```
+
+Back up `TOTP_ENCRYPTION_KEY` somewhere other than the server and its database
+backups. Without it the API cannot read the two-factor secrets it encrypted: every
+user with two-factor sign-in would need a recovery code or an admin reset. A backup
+restored on another machine needs the same key.
 
 ## Database
 
@@ -37,6 +44,8 @@ Data is persisted in a Docker volume (`postgres_data`). The database uses auto-g
 | `REFRESH_SECRET` | — | HMAC signing key for refresh tokens |
 | `JWT_EXPIRES_IN` | `15m` | Access token lifetime (Go duration) |
 | `REFRESH_EXPIRES_IN` | `7d` | Refresh token lifetime (Go duration) |
+| `TOTP_ENCRYPTION_KEY` | — | AES-256 key (base64, 32 bytes) for two-factor secrets at rest. Required unless `TOTP_ALLOW_PLAINTEXT=true`; ignored in OIDC mode. Never change it once set |
+| `TOTP_ALLOW_PLAINTEXT` | — | `true` lets the API start without `TOTP_ENCRYPTION_KEY` and store two-factor secrets unencrypted. Ignored once any secret has been encrypted: the API then needs the key to start |
 
 ## Networking
 
