@@ -65,3 +65,31 @@ Restore if needed:
 ```bash
 cat backup-2026-04-22.sql | docker compose exec -T postgres psql -U ninerlog ninerlog
 ```
+
+## Version Notes
+
+### Two-factor secrets encrypted at rest
+
+From this release the API refuses to start unless `TOTP_ENCRYPTION_KEY` is set
+(or `TOTP_ALLOW_PLAINTEXT=true` is set explicitly). Before pulling it:
+
+```bash
+echo "TOTP_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> .env
+```
+
+Store a copy of the key somewhere other than the server and its database backups.
+
+On the first start with the key, the API encrypts every two-factor secret already
+stored. The secrets themselves do not change: users' authenticator apps keep
+working and nobody has to set up two-factor sign-in again. The admin console's
+configuration page reports how many secrets are still unencrypted; it should read
+0 after the first start.
+
+Once secrets are encrypted:
+
+- never change or remove the key, and keep it with any database backup you may
+  restore — without it, users with two-factor sign-in need a recovery code or an
+  admin reset to get back in;
+- rolling the API back to an older version needs the same key set;
+- `TOTP_ALLOW_PLAINTEXT=true` no longer starts the API without the key: it
+  refuses to start while any encrypted secret is stored.

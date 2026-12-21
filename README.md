@@ -26,7 +26,7 @@ cd ninerlog
 
 # 2. Configure environment
 cp .env.example .env
-# Edit .env — at minimum set JWT_SECRET, REFRESH_SECRET, POSTGRES_PASSWORD
+# Edit .env — at minimum set JWT_SECRET, REFRESH_SECRET, TOTP_ENCRYPTION_KEY, POSTGRES_PASSWORD
 
 # 3. Start everything
 docker compose up -d
@@ -174,6 +174,7 @@ All configuration is done via environment variables in `.env`. See [docs/CONFIGU
 | `POSTGRES_PASSWORD` | Database password |
 | `JWT_SECRET` | Secret key for access tokens (min. 32 chars) |
 | `REFRESH_SECRET` | Secret key for refresh tokens (min. 32 chars) |
+| `TOTP_ENCRYPTION_KEY` | Encrypts two-factor secrets at rest (`openssl rand -base64 32`; keep a copy) |
 
 That's it for local, HTTP-only testing — `TLS_DOMAIN` is left empty and `CORS_ORIGIN` defaults to `http://localhost` in `.env.example`, so `docker compose up -d` serves plain HTTP on port 80 without any domain or certificate setup.
 

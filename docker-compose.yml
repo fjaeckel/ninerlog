@@ -106,6 +106,12 @@ services:
       # Notification checker interval (default: 1h)
       NOTIFICATION_CHECK_INTERVAL: ${NOTIFICATION_CHECK_INTERVAL:-1h}
 
+      # Two-factor secrets at rest (required: the API refuses to start
+      # without a key unless TOTP_ALLOW_PLAINTEXT=true)
+      # 32 random bytes, base64-encoded. Generate with: openssl rand -base64 32
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:-}
+      TOTP_ALLOW_PLAINTEXT: ${TOTP_ALLOW_PLAINTEXT:-}
+
       # Cloud backups (optional — leave empty to disable the feature)
       # 32 random bytes, base64-encoded. Generate with: openssl rand -base64 32
       BACKUP_CREDENTIALS_KEY: ${BACKUP_CREDENTIALS_KEY:-}
