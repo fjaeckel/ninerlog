@@ -161,7 +161,7 @@ Every screenshot follows your theme — light and dark. The demo logbook they sh
 - **Frontend** serves the React PWA and reverse-proxies `/api/*` to the API container.
 - **PostgreSQL** uses auto-generated self-signed TLS certificates for wire encryption between containers.
 - **Certbot** handles Let's Encrypt certificate renewal for HTTPS.
-- **DB Backup** runs scheduled `pg_dump` snapshots, gzip-compressed, with automatic retention pruning.
+- **DB Backup** runs scheduled `pg_dump` snapshots, gzip-compressed, optionally encrypted to a key you keep off the server, with automatic retention pruning.
 
 ## Configuration
 
