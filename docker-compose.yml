@@ -198,7 +198,8 @@ services:
     networks:
       - ninerlog-network
 
-  # Scheduled PostgreSQL backups (compressed)
+  # Scheduled PostgreSQL backups (compressed, encrypted when
+  # BACKUP_AGE_RECIPIENT is set)
   db-backup:
     build:
       context: ./scripts
@@ -216,8 +217,16 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD}
       BACKUP_INTERVAL: ${BACKUP_INTERVAL:-21600}
       BACKUP_RETENTION: ${BACKUP_RETENTION:-30}
+      # age public key (age1...). See docs/BACKUPS.md.
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:-}
     volumes:
       - ${BACKUP_PATH:-./backups}:/backups
+    # Unhealthy while the most recent backup failed.
+    healthcheck:
+      test: ["CMD-SHELL", "test ! -e /tmp/backup-failed"]
+      interval: 1m
+      timeout: 5s
+      retries: 1
     networks:
       - ninerlog-network
 

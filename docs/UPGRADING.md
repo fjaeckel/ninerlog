@@ -56,17 +56,31 @@ docker compose up -d
 ## Backup Before Upgrading
 
 ```bash
-# Dump the database
-docker compose exec postgres pg_dump -U ninerlog ninerlog > backup-$(date +%F).sql
+# Take a backup into the backup directory
+docker compose exec db-backup db-backup.sh once
 ```
 
-Restore if needed:
-
-```bash
-cat backup-2026-04-22.sql | docker compose exec -T postgres psql -U ninerlog ninerlog
-```
+To restore, see [Restoring from Backup](BACKUPS.md#restoring-from-backup).
 
 ## Version Notes
+
+### Database backups: encryption and failure reporting
+
+The backup container is built locally, so `docker compose pull` does not update
+it. After pulling this repository, run:
+
+```bash
+docker compose up -d --build db-backup
+```
+
+- Set `BACKUP_AGE_RECIPIENT` to encrypt backups. See
+  [Encrypting Backups](BACKUPS.md#encrypting-backups).
+- New backup files are readable by root only (`chmod 600 backups/ninerlog_*` does
+  the same for existing ones). If a non-root job copies them
+  off-site, run it as root.
+- Encrypted files end in `.sql.gz.age`. Adjust any off-site job that filters on
+  `*.sql.gz`.
+- The container is reported as `unhealthy` while the last backup has failed.
 
 ### Two-factor secrets encrypted at rest
 

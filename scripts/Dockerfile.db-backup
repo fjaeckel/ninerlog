@@ -1,5 +1,8 @@
 FROM postgres:18-alpine
 
+# age encrypts the dumps when BACKUP_AGE_RECIPIENT is set
+RUN apk add --no-cache age
+
 COPY db-backup.sh /usr/local/bin/db-backup.sh
 RUN chmod +x /usr/local/bin/db-backup.sh
 

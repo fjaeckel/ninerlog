@@ -155,5 +155,6 @@ watch the per-limiter rejection ratio before changing these; see
 | `BACKUP_PATH` | `./backups` | Host directory for backup files |
 | `BACKUP_INTERVAL` | `21600` | Seconds between backups (default: 6 hours) |
 | `BACKUP_RETENTION` | `30` | Number of compressed backups to keep |
+| `BACKUP_AGE_RECIPIENT` | _(empty)_ | [age](https://age-encryption.org) public key that the backups are encrypted to. Empty leaves them unencrypted |
 
-Backups are gzip-compressed `pg_dump` snapshots written to `BACKUP_PATH` on the host. Old backups beyond the retention count are automatically pruned. Point your remote backup tool (rsync, rclone, etc.) at this directory.
+Backups are gzip-compressed `pg_dump` snapshots written to `BACKUP_PATH` on the host, readable by root only. Set `BACKUP_AGE_RECIPIENT` to encrypt them; see [BACKUPS.md](BACKUPS.md#encrypting-backups). Old backups beyond the retention count are automatically pruned. Point your remote backup tool (rsync, rclone, etc.) at this directory.
