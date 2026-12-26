@@ -115,6 +115,11 @@ services:
       # Cloud backups (optional — leave empty to disable the feature)
       # 32 random bytes, base64-encoded. Generate with: openssl rand -base64 32
       BACKUP_CREDENTIALS_KEY: ${BACKUP_CREDENTIALS_KEY:-}
+
+      # Terms and privacy policy (optional — an empty folder asks for nothing)
+      LEGAL_DOCS_PATH: /legal
+    volumes:
+      - ${LEGAL_DOCS_DIR:-./legal}:/legal:ro
     expose:
       - "3000"
     networks:

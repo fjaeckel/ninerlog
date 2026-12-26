@@ -148,6 +148,12 @@ watch the per-limiter rejection ratio before changing these; see
 |----------|---------|-------------|
 | `NOTIFICATION_CHECK_INTERVAL` | `1h` | How often to check for notifications (Go duration) |
 
+## Terms and Privacy Policy
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `LEGAL_DOCS_DIR` | `./legal` | Host folder with your own terms and privacy policy. Empty means none, and nobody is asked to accept anything. See [LEGAL.md](LEGAL.md). |
+
 ## Backups
 
 | Variable | Default | Description |

@@ -107,6 +107,7 @@ Every screenshot follows your theme — light and dark. The demo logbook they sh
 - Import from twelve formats, auto-detected — ForeFlight, LogTen Pro, MyFlightbook, capzlog.aero, FLYLOG.io, Wader, Vereinsflieger, SkyDemon, EASA and FAA layouts, and any other CSV or XLS with column mapping
 - Export CSV in three column sets, a full JSON backup, and a **signable PDF logbook** — EASA AMC1 FCL.050 or FAA §61.51 layout, A4/A5/Letter, book-style spreads with a signature line on every page
 - Prior-experience snapshot carries your paper logbook's closing totals into every running total and the PDF
+- A *Your data* page that shows what is stored, where and for how long
 - Optional scheduled cloud backups to storage **you** own — any S3-compatible bucket, SFTP server or WebDAV share
 - No vendor lock-in — ever
 
@@ -125,6 +126,7 @@ Every screenshot follows your theme — light and dark. The demo logbook they sh
 - Built-in admin console with seven tabs — dashboard, users, audit log, email, maintenance, announcements, configuration
 - Invite, enable, disable, unlock and reset members without touching the database; every pilot keeps their own private logbook
 - Club-wide announcements pushed to members' dashboards
+- Your own terms and privacy policy, if you want any: accepted at sign-up, with every change shown to your pilots
 - Tamper-resistant audit log, email delivery status with suppression list, and a release update checker
 
 **Everywhere**
@@ -209,6 +211,7 @@ See [docs/UPGRADING.md](docs/UPGRADING.md) for version pinning and migration not
 - [Upgrading](docs/UPGRADING.md) — Pulling new versions, migrations
 - [Backups](docs/BACKUPS.md) — Automated database backups and restore
 - [Cloud Backups](docs/CLOUD_BACKUPS.md) — Per-user encrypted backups to pluggable cloud storage providers
+- [Terms, privacy policy and stored data](docs/LEGAL.md) — Publishing your own documents, and what an instance stores and for how long
 - [Monitoring](docs/MONITORING.md) — Private Prometheus scraping of the `/metrics` endpoint
 - [API Documentation](https://github.com/fjaeckel/ninerlog-api/blob/main/api-spec/openapi.yaml) — OpenAPI 3.1 specification
 
