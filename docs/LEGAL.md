@@ -10,7 +10,10 @@ server and where; for a server only you use, you most likely do not.
 
 ## Publishing your documents
 
-Put Markdown files next to `docker-compose.yml`:
+Put Markdown files next to `docker-compose.yml`. Create the folder yourself
+(`mkdir -p legal/terms legal/privacy`), before the first start if you can. If
+Docker had to create it, it belongs to root; `sudo chown -R "$USER" legal` gives it
+back to you.
 
 ```
 legal/
@@ -26,24 +29,29 @@ legal/
 - The file name is the date the text takes effect (00:00 UTC) and its language
   (`en` or `de`). One language is enough.
 - Start the text with a `# Title`.
+- The API runs as an unprivileged user, so the files must be readable for everyone:
+  `chmod -R a+rX legal`.
 
 Then restart the API and check that it read them:
 
 ```bash
-docker compose up -d api
+docker compose restart api
 docker compose exec api wget -qO- http://localhost:3000/api/v1/legal
 ```
 
 A misnamed or empty file stops the API at startup, and the log says which one.
 
-To keep the files elsewhere, set `LEGAL_DOCS_DIR` in `.env`.
+The API reads the files only when it starts, so restart it after every change.
+
+To keep the files elsewhere, set `LEGAL_DOCS_DIR` in `.env` and run
+`docker compose up -d api`. A restart alone does not pick up changes to `.env`.
 
 ## What your pilots see
 
 - New accounts tick one box per document when they sign up.
 - Existing accounts are asked the next time they open the app.
 - Until then the logbook stays closed, but anyone can still export their data,
-  delete their account and sign out.
+  download attached files, delete their account and sign out.
 - Everyone can read the documents without signing in, at `/legal/terms` and
   `/legal/privacy`.
 
@@ -72,15 +80,21 @@ Use this as the starting point for your own privacy policy.
 
 | Data | Kept |
 |------|------|
-| Account: name, email address, password hash, settings, passkeys, two-factor secret (encrypted) | Until the account is deleted |
-| Logbook: flights, aircraft, licences, credentials including medical class and expiry date, attached files, people, custom rules and reports, change history | Until the pilot deletes it or the account |
+| Account: name, email address, password hash, settings, passkeys, two-factor secret (encrypted when `TOTP_ENCRYPTION_KEY` is set) | Until the account is deleted |
+| Logbook: flights, aircraft, licences, credentials including medical class and expiry date, attached files, people, custom rules and reports, imports with file names | Until the pilot deletes it or the account. "Delete all data" keeps custom rules and reports |
+| Strict logbook mode only: earlier versions of changed flights, and deleted flights | Until the account is deleted, even after "Delete all data" |
 | Instructor signatures: name, certificate number, signature image, email address, time, IP address, browser | As long as the flight |
-| Quick Log events with coordinates, if the pilot allows location access | Until deleted, or with the account |
+| Quick Log sessions: aircraft, airfields, times. A location the pilot shares is only used to find the airfield and is not stored | Until the pilot deletes all data or the account |
+| Cloud backup destinations: address, encrypted credentials, time and result of each run | Until the pilot deletes the destination or the account |
+| Single sign-on: identity provider, the pilot's identifier and email address there | Until the account is deleted |
 | Signed-in devices: IP address, browser, times | While signed in, then 24 hours |
 | Emails sent: address, kind, result | 24 hours; a permanently rejected address until it is lifted or the account is deleted |
+| Reminders sent: kind, occasion, time | Until the pilot deletes all data or the account |
+| Answers to requests an app may repeat | 24 hours |
 | Notes that an entry was deleted, without its content, so that other devices delete it too | 90 days |
-| Accounts whose address was never confirmed (only with SMTP configured) | 30 days |
+| Accounts whose address was never confirmed (only with SMTP configured) | 31 days: a reminder after one day, deletion 30 days later |
 | Which versions of your documents an account accepted, and when | Until the account is deleted |
+| Admin audit log: which admin did what to which account, and when | No fixed period. Name and email address of an account are removed when it is deleted |
 
 Deleting an account removes its rows at once.
 
@@ -95,6 +109,7 @@ Deleting an account removes its rows at once.
 
 ### Who else is involved
 
+- With single sign-on, your identity provider learns of every sign-in.
 - The web app loads map images from OpenStreetMap when a pilot opens a map. Their
   servers see the pilot's IP address and the area shown.
 - The API downloads public airport data and checks GitHub for new releases. No

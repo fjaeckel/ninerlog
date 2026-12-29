@@ -10,8 +10,12 @@ feature on the server.
 
 This is independent from the [`db-backup`](BACKUPS.md) container, which
 takes server-side `pg_dump` snapshots of the entire database. Cloud
-backups give end users a self-service, encrypted-at-rest export they own
-and can restore from on a different instance.
+backups give end users a self-service export they own and can restore
+from on a different instance.
+
+NinerLog encrypts the stored credentials, **not the backup files**. A file
+is readable for anyone who can read the storage, so users should pick a
+private destination and turn on its encryption if they need it.
 
 ## Available providers
 
@@ -20,6 +24,13 @@ and can restore from on a different instance.
 | `s3`     | shipping | Amazon S3 and any S3-compatible object store (MinIO, Backblaze B2, Cloudflare R2, Wasabi, …). |
 | `sftp`   | shipping | Any SSH/SFTP server, signed in with user name and password. The host key fingerprint is checked. |
 | `webdav` | shipping | Nextcloud, ownCloud and other WebDAV shares. Use an app token where the server offers one. |
+
+Targets on a **private network** (a NAS, a Nextcloud or MinIO in your LAN or on
+the same host) are refused by default. To allow them, set
+`BACKUP_ALLOW_PRIVATE_NETWORKS=true` in `.env` and run `docker compose up -d api`.
+The setting applies to every user: anyone with an account can then make the API
+connect to addresses in your network. Switch it on only if you trust everyone who
+can sign in. Loopback addresses stay blocked; use the LAN address of the host.
 
 Once a provider is
 compiled into the API image it shows up automatically in the user-facing

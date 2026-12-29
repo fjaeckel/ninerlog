@@ -115,6 +115,8 @@ services:
       # Cloud backups (optional — leave empty to disable the feature)
       # 32 random bytes, base64-encoded. Generate with: openssl rand -base64 32
       BACKUP_CREDENTIALS_KEY: ${BACKUP_CREDENTIALS_KEY:-}
+      # Allow backup targets on private networks. Applies to every user.
+      BACKUP_ALLOW_PRIVATE_NETWORKS: ${BACKUP_ALLOW_PRIVATE_NETWORKS:-}
 
       # Terms and privacy policy (optional — an empty folder asks for nothing)
       LEGAL_DOCS_PATH: /legal
