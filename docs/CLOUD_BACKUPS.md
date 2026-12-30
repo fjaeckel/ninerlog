@@ -10,17 +10,29 @@ feature on the server.
 
 This is independent from the [`db-backup`](BACKUPS.md) container, which
 takes server-side `pg_dump` snapshots of the entire database. Cloud
-backups give end users a self-service, encrypted-at-rest export they own
-and can restore from on a different instance.
+backups give end users a self-service export they own and can restore
+from on a different instance.
+
+NinerLog encrypts the stored credentials, **not the backup files**. A file
+is readable for anyone who can read the storage, so users should pick a
+private destination and turn on its encryption if they need it.
 
 ## Available providers
 
 | Provider | Status   | Notes                                                                                         |
 | -------- | -------- | --------------------------------------------------------------------------------------------- |
 | `s3`     | shipping | Amazon S3 and any S3-compatible object store (MinIO, Backblaze B2, Cloudflare R2, Wasabi, …). |
+| `sftp`   | shipping | Any SSH/SFTP server, signed in with user name and password. The host key fingerprint is checked. |
+| `webdav` | shipping | Nextcloud, ownCloud and other WebDAV shares. Use an app token where the server offers one. |
 
-Additional providers (e.g. WebDAV, Google Cloud Storage, Azure Blob,
-SFTP) are planned and will appear here as they ship. Once a provider is
+Targets on a **private network** (a NAS, a Nextcloud or MinIO in your LAN or on
+the same host) are refused by default. To allow them, set
+`BACKUP_ALLOW_PRIVATE_NETWORKS=true` in `.env` and run `docker compose up -d api`.
+The setting applies to every user: anyone with an account can then make the API
+connect to addresses in your network. Switch it on only if you trust everyone who
+can sign in. Loopback addresses stay blocked; use the LAN address of the host.
+
+Once a provider is
 compiled into the API image it shows up automatically in the user-facing
 *"Add destination"* dialog — there is no per-provider operator
 configuration.
@@ -30,7 +42,7 @@ configuration.
 ```
 ┌──────────┐   schedule   ┌────────────┐   provider plugin   ┌────────────────┐
 │ user UI  │ ───────────► │ ninerlog-  │ ──────────────────► │ user's cloud   │
-│ Settings │              │   api      │  (S3, …)            │ storage        │
+│ Settings │              │   api      │  (S3, SFTP, WebDAV) │ storage        │
 └──────────┘              └─────┬──────┘                     └────────────────┘
                                 │
                           encrypted creds
@@ -93,9 +105,13 @@ and `GET /api/v1/backups/destinations` will return **503**.
 
 Each run exports the calling user's data only:
 
-- Flights and flight legs
-- Aircraft, airports, pilots, and other reference data the user owns
-- User profile (no password hashes, no session tokens)
+- Flights with their crew, times, approaches and change history
+- Aircraft, licences, ratings, credentials, people, custom currency rules and
+  custom reports
+- User profile and settings (no password hashes, no session tokens)
+
+Attached files (scans and PDFs) and instructor signatures are **not**
+included. Users should keep the originals.
 
 The result is a single gzipped JSON document with a stable, provider-
 independent schema. The same file produced by any backend can be
@@ -181,13 +197,13 @@ dispatch immediately.
 
 ## Restoring a backup
 
-The exported file is plain gzipped JSON — there is no special restore
-flow on the server, and it does not matter which provider produced the
-file. Users restore by:
+The exported file is plain gzipped JSON, and it does not matter which
+provider produced it. Users restore by:
 
 1. Downloading the object from their storage backend.
-2. Importing it from the *Settings → Import* page on any NinerLog
-   instance.
+2. Choosing it under *Import → Restore JSON Backup* on any NinerLog
+   instance. The `.json.gz` file is accepted as it is. It restores into an
+   empty account, or replaces the account's logbook after a confirmation.
 
 Operators do not need to touch the database for a user-initiated
 restore.

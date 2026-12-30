@@ -148,6 +148,12 @@ watch the per-limiter rejection ratio before changing these; see
 |----------|---------|-------------|
 | `NOTIFICATION_CHECK_INTERVAL` | `1h` | How often to check for notifications (Go duration) |
 
+## Terms and Privacy Policy
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `LEGAL_DOCS_DIR` | `./legal` | Host folder with your own terms and privacy policy. Empty means none, and nobody is asked to accept anything. See [LEGAL.md](LEGAL.md). |
+
 ## Backups
 
 | Variable | Default | Description |
@@ -157,3 +163,10 @@ watch the per-limiter rejection ratio before changing these; see
 | `BACKUP_RETENTION` | `30` | Number of compressed backups to keep |
 
 Backups are gzip-compressed `pg_dump` snapshots written to `BACKUP_PATH` on the host. Old backups beyond the retention count are automatically pruned. Point your remote backup tool (rsync, rclone, etc.) at this directory.
+
+## Cloud Backups
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `BACKUP_CREDENTIALS_KEY` | — | Encrypts the storage credentials pilots enter; 32 random bytes, base64-encoded. Empty switches the feature off. See [CLOUD_BACKUPS.md](CLOUD_BACKUPS.md). |
+| `BACKUP_ALLOW_PRIVATE_NETWORKS` | `false` | `true` lets every user back up to addresses in your private network, such as a NAS. |

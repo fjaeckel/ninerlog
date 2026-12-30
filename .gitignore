@@ -1,5 +1,6 @@
 .env
 backups/
+legal/
 
 # Local Docker Compose overrides (e.g. monitoring port bindings) — see docs/MONITORING.md
 docker-compose.override.yml
